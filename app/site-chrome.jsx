@@ -1,16 +1,52 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUp, ArrowUpRight } from "lucide-react";
+import { studio } from "../lib/content";
+import { contactProfiles, studioContact } from "../lib/site-data";
+import { BrandLink, navigation } from "./brand";
+import { SiteMenu } from "./editorial-interactions";
+import { FooterSignature } from "./design-studies";
+import { ScrollMotion } from "./scroll-motion";
 
 export function Header({ overlay = false }) {
-  return <header className={overlay ? "header header-overlay" : "header"}>
-    <div className="wrap header-inner">
-      <Link href="/" className="wordmark" aria-label="Stillform Studio home">STILLFORM<span> STUDIO</span></Link>
-      <nav aria-label="Main navigation"><Link href="/#work">Work</Link><Link href="/#studio">Studio</Link><Link href="/#services">Services</Link></nav>
-      <Link href="/#contact" className="header-contact">Get in touch <ArrowUpRight size={15} /></Link>
+  return <header className={"site-header" + (overlay ? " site-header-overlay" : "")} id="top">
+    <ScrollMotion />
+    <div className="site-header-row">
+      <SiteMenu />
+      <BrandLink light={overlay} />
+      <Link href="/#contact" className="header-enquire">Get in touch <ArrowUpRight size={16} aria-hidden="true" /></Link>
     </div>
   </header>;
 }
 
-export function Footer() {
-  return <footer className="footer"><div className="wrap footer-inner"><Link href="/" className="wordmark">STILLFORM<span> STUDIO</span></Link><span>© {new Date().getFullYear()} Stillform Studio</span><Link href="/#work">Back to work <ArrowUpRight size={15} /></Link></div></footer>;
+export function ContactDetails({ contact }) {
+  const profiles = contactProfiles(contact);
+  if (!contact.email && !contact.phone && !contact.address && !profiles.length) return null;
+  return <address className="public-contact">
+    {contact.email && <a href={"mailto:" + contact.email}>{contact.email}</a>}
+    {contact.phone && <a href={"tel:" + contact.phone.replace(/[^+\d]/g, "")}>{contact.phone}</a>}
+    {contact.address && <span className="public-address">{contact.address}</span>}
+    {profiles.length > 0 && <ul aria-label="Social profiles">{profiles.map(({ label, url }) =>
+      <li key={label}><a href={url} rel="me">{label} <ArrowUpRight size={13} aria-hidden="true" /></a></li>
+    )}</ul>}
+  </address>;
+}
+
+export function Footer({ showContact = false }) {
+  const contact = showContact ? studioContact() : null;
+  return <footer className="site-footer" id="site-footer" data-scroll-scene="">
+    <div className="editorial-wrap">
+      <div className="footer-invitation">
+        <p>Good rooms begin<br />with a conversation.</p>
+        <Link className="editorial-button button-cream" href="/#contact">Start a project <ArrowUpRight size={16} aria-hidden="true"/></Link>
+      </div>
+      <div className="footer-navigation">
+        <BrandLink light />
+        <nav aria-label="Footer navigation">{navigation.map(({ href, label }) => <Link key={href} href={href}>{label}</Link>)}</nav>
+        <a className="round-link" href="#main" aria-label="Back to top"><ArrowUp size={20} /></a>
+      </div>
+      {contact && <ContactDetails contact={contact} />}
+      <FooterSignature />
+      <div className="footer-bottom"><small>© {new Date().getFullYear()} {studio}</small><Link href="/projects">Project archive <ArrowUpRight size={14} aria-hidden="true" /></Link></div>
+    </div>
+  </footer>;
 }

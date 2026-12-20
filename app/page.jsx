@@ -1,19 +1,29 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowDown, ArrowDownRight, ArrowUpRight } from "lucide-react";
-import { description, projects, siteUrl, studio } from "../lib/content";
+import { ArrowDown, ArrowUpRight } from "lucide-react";
+import { description, siteUrl, studio } from "../lib/content";
 import { siteMedia } from "../lib/db";
+import { contactProfiles, projectCover, siteProjects, studioContact, studioFigures } from "../lib/site-data";
+import { Opening, StudioFigures, RoomCarousel, PlaceSelector } from "./showcase";
+import { ProjectGrid } from "./project-grid";
+import { DesignStudies } from "./design-studies";
 import { ContactForm, Reveal } from "./interactions";
-import { Footer, Header } from "./site-chrome";
+import { ContactDetails, Footer, Header } from "./site-chrome";
+import { StructuredData } from "./structured-data";
 
 export const dynamic = "force-dynamic";
 
+const heroFallback = {
+  src: "/images/courtyard-living.webp",
+  alt: "Sunlight filters through courtyard trees onto a linen sofa and low walnut table",
+};
+
 export function generateMetadata() {
   const hero = siteMedia().find(image => image.placement === "hero");
-  const image = hero?.src || "/images/hero.webp";
+  const image = hero?.src || "/brand/social.png";
   return {
-    alternates: { canonical: "/" },
-    openGraph: { title: studio + " | Interior Design", description, url: "/", images: [{ url: image, alt: hero?.alt || "Stillform Studio living room concept" }] },
+    alternates: { canonical: "/", types: { "application/json": "/api/portfolio" } },
+    openGraph: { type: "website", siteName: studio, title: studio + " | Interior Design", description, url: "/", images: [{ url: image, alt: hero?.alt || studio }] },
     twitter: { card: "summary_large_image", images: [image] },
   };
 }
@@ -22,54 +32,82 @@ export default function Home() {
   const media = siteMedia();
   const hero = media.find(image => image.placement === "hero");
   const feature = media.find(image => image.placement === "studio");
-  const schema = { "@context": "https://schema.org", "@type": "ProfessionalService", name: studio, url: siteUrl, description, image: new URL(hero?.src || "/images/hero.webp", siteUrl).href };
-  return <>
-    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }} />
+  const projects = siteProjects().map(item => ({ ...item, cover: projectCover(item, media) }));
+  const latest = [...projects].sort((a,b) => b.publicationOrder - a.publicationOrder);
+  const contact = studioContact();
+  const profiles = contactProfiles(contact);
+  const schema = {
+    "@context": "https://schema.org", "@type": "Organization", "@id": new URL("/#studio", siteUrl).href,
+    name: studio, url: siteUrl, description,
+    logo: new URL("/brand/logo-color.png", siteUrl).href,
+    image: new URL(hero?.src || heroFallback.src, siteUrl).href,
+    email: contact.email || undefined, telephone: contact.phone || undefined,
+    address: contact.address || undefined, sameAs: profiles.length ? profiles.map(profile => profile.url) : undefined,
+  };
+  return <div className="editorial-site">
+    <StructuredData data={schema} />
     <a href="#main" className="skip">Skip to content</a>
-    <Header overlay />
-    <main id="main">
-      <section className="hero">
-        <Image src={hero?.src || "/images/hero.webp"} alt={hero?.alt || "Concrete living room with a sculptural ivory sofa and tall steel windows"} fill preload sizes="100vw" className="hero-image" />
-        <div className="hero-shade" />
-        <div className="hero-content wrap">
-          <p className="eyebrow"><span /> Architecture &amp; Interiors</p>
-          <h1>Spaces with<br /><em>quiet character.</em></h1>
-          <p>Considered interiors for the way you live.</p>
-          <Link className="button button-light" href="#work">Explore our work <ArrowUpRight size={17} /></Link>
+    <div className="page-progress" aria-hidden="true" />
+    <main id="main" tabIndex={-1}>
+      <div className="hero-to-studio" data-scroll-scene="">
+        <div className="intro-hero">
+          <Header overlay />
+          <section className="hero-stage" aria-labelledby="hero-title">
+            <Image src={hero?.src || heroFallback.src} alt={hero?.alt || heroFallback.alt} fill preload sizes="100vw" className="stage-image" />
+            <div className="hero-tones" />
+            <Opening />
+            <div className="editorial-wrap hero-layout">
+              <div className="hero-message">
+                <p className="section-kicker">Interior design studio</p>
+                <h1 id="hero-title"><span><span>Interiors with</span></span><span><span>a sense of <em>place.</em></span></span></h1>
+                <p>Residential and commercial spaces shaped by light, material and the way you live.</p>
+                <div className="hero-actions">
+                  <Link className="editorial-button button-cream" href="#work">Explore the work <ArrowUpRight size={17} aria-hidden="true" /></Link>
+                  <Link className="line-link" href="#contact">Discuss a project <ArrowUpRight size={16} aria-hidden="true" /></Link>
+                </div>
+              </div>
+              <a href="#studio" className="round-link hero-scroll" aria-label="Scroll to the studio"><ArrowDown size={20} /></a>
+            </div>
+          </section>
         </div>
-        <a className="scroll-link" href="#work" aria-label="Scroll to selected work"><ArrowDown size={20} /></a>
-        <div className="hero-caption">Stillform Studio <span /> Interior design</div>
-      </section>
-      <section className="section wrap" id="work">
-        <Reveal className="section-heading"><div><p className="eyebrow"><span /> Portfolio</p><h2>Selected work.</h2></div><p>Spaces shaped by thoughtful materials,<br className="desktop" /> natural light and the lives lived in them.</p></Reveal>
-        <div className="project-grid">
-          {projects.map(project => {
-            const cover = media.find(image => image.placement === "cover" && image.project === project.slug);
-            return <Reveal key={project.slug} className="project-card">
-              <Link href={"/projects/" + project.slug}>
-                <div className="image-frame"><Image src={cover?.src || "/images/" + project.image + ".webp"} alt={cover?.alt || project.alt} fill sizes="(max-width: 700px) 100vw, 34vw" /></div>
-                <div className="project-label"><div><p className="eyebrow">{project.kind}</p><h3>{project.title}</h3></div><ArrowUpRight size={23} /></div>
-              </Link>
-            </Reveal>;
-          })}
+        <div className="studio-surface">
+          <section className="editorial-wrap studio-intro" data-scroll-scene="" id="studio" aria-labelledby="studio-title">
+            <div className="studio-aside">
+              <p className="section-kicker">The studio</p>
+              <div className="editorial-image studio-small"><Image src="/images/walnut-dining.webp" alt="Sunlit walnut dining table with a handmade vase" fill sizes="(max-width: 700px) 35vw, 18vw" /></div>
+            </div>
+            <div className="studio-story">
+              <h2 id="studio-title"><span>Designed around</span> <em>real life.</em></h2>
+              <p>We begin with how you want a room to feel and function. Then we bring proportion, natural materials and layers of light together, from the first plan through the final detail.</p>
+              <Link className="line-link" href="#services">Discover our services <ArrowUpRight size={17} aria-hidden="true" /></Link>
+            </div>
+            <div className="studio-portrait editorial-image">
+              <Image src={feature?.src || "/images/studio.webp"} alt={feature?.alt || "Curved plaster stair and a light stone hallway"} fill sizes="(max-width: 700px) 65vw, 36vw" />
+            </div>
+          </section>
+          <StudioFigures figures={studioFigures(projects)} />
+        </div>
+      </div>
+      <RoomCarousel items={projects.filter(item => item.cover && item.featured !== 0)} />
+      <PlaceSelector items={projects}/>
+      <section className="portfolio-surface" id="work" aria-labelledby="work-title" data-scroll-scene="">
+        <div className="editorial-wrap">
+          <Reveal className="portfolio-heading"><p className="section-kicker">New listings</p>
+            <div><h2 id="work-title">Spaces with <em>their own character.</em></h2><p>Explore the ideas, details and materials behind the portfolio.</p>
+              <Link className="editorial-button button-ink archive-link" href="/projects">View all projects <ArrowUpRight size={17} aria-hidden="true"/></Link></div>
+          </Reveal>
+          <ProjectGrid projects={latest.slice(0,3)} />
         </div>
       </section>
-      <section className="studio-section" id="studio">
-        <div className="wrap studio-grid">
-          <Reveal className="studio-image image-frame"><Image src={feature?.src || "/images/studio.webp"} alt={feature?.alt || "Curved plaster stair and a light stone hallway"} fill sizes="(max-width: 700px) 100vw, 46vw" /></Reveal>
-          <Reveal className="studio-copy"><p className="eyebrow"><span /> The studio</p><h2>Less, with<br /><em>intention.</em></h2><p>We’re an interior design studio interested in how a space feels as much as how it looks. Our work brings proportion, light and natural materials together to make rooms that feel grounded and personal.</p><Link className="text-link" href="#contact">Work with us <ArrowDownRight size={18} /></Link></Reveal>
+      <DesignStudies />
+      <section className="editorial-contact" id="contact" aria-labelledby="contact-title">
+        <div className="editorial-wrap editorial-contact-grid">
+          <Reveal><p className="section-kicker">Get in touch</p><h2 id="contact-title">Let’s make room <em>for what’s next.</em></h2>
+            <p>Tell us about your space and where you are in the process.</p><ContactDetails contact={contact} /></Reveal>
+          <ContactForm />
         </div>
       </section>
-      <section className="wrap section service-grid" id="services">
-        <Reveal><p className="eyebrow"><span /> What we do</p><h2>Our services.</h2></Reveal>
-        <Reveal className="service-list">
-          <details open><summary>Residential design</summary><p>From a single room to a whole home, we develop the layout, palette, lighting and furnishings around your routines.</p></details>
-          <details><summary>Commercial design</summary><p>Interiors for hospitality, retail and workspaces that reflect how your business operates and how you want visitors to feel.</p></details>
-          <details><summary>Renovation &amp; furnishing</summary><p>We help rethink existing spaces, select durable finishes and source furnishings suited to the scale and use of each room.</p></details>
-        </Reveal>
-      </section>
-      <section className="contact" id="contact"><div className="wrap contact-grid"><Reveal><p className="eyebrow"><span /> Get in touch</p><h2>Tell us about<br />your <em>space.</em></h2><p>Share where you are in the process and what you’d like your space to become.</p></Reveal><ContactForm /></div></section>
     </main>
     <Footer />
-  </>;
+  </div>;
 }

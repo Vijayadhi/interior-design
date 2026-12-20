@@ -1,12 +1,12 @@
 import { randomUUID } from "node:crypto";
-import { checkOrigin } from "../../../lib/auth";
+import { checkOrigin, readJson } from "../../../lib/requests";
 import { db } from "../../../lib/db";
 const services = ["Residential design", "Commercial design", "Renovation & furnishing", "Something else"];
 
 export async function POST(request) {
   if (!checkOrigin(request)) return Response.json({ error: "Request origin could not be verified." }, { status: 403 });
-  const body = await request.json().catch(() => null);
-  if (!body || typeof body !== "object") return Response.json({ error: "Invalid form data." }, { status: 400 });
+  const body = await readJson(request);
+  if (!body) return Response.json({ error: "Invalid form data." }, { status: 400 });
   if (body.website) return Response.json({ ok: true });
   const { name, email, service, message } = Object.fromEntries(["name","email","service","message"].map(key => [key, typeof body[key] === "string" ? body[key].trim() : ""]));
   if (name.length < 2 || name.length > 120 || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)

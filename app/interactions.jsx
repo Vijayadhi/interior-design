@@ -36,7 +36,7 @@ export function ContactForm() {
       setStatus({ message: error.message || "Please try again." });
     }
   }
-  return <form className="contact-form" onSubmit={submit}>
+  return <form className="contact-form" method="post" action="/api/enquiries" onSubmit={submit}>
     <div className="form-row"><label>Your name<input name="name" required minLength={2} maxLength={120} autoComplete="name" /></label><label>Email address<input name="email" type="email" required maxLength={254} autoComplete="email" /></label></div>
     <label>Type of project<select name="service" defaultValue="" required><option value="" disabled>Select a service</option>{["Residential design", "Commercial design", "Renovation & furnishing", "Something else"].map(service => <option key={service}>{service}</option>)}</select></label>
     <label>Tell us about your project<textarea name="message" required minLength={15} maxLength={3000} rows={3} /></label>

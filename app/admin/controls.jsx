@@ -1,8 +1,9 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ImagePlus, Images, Inbox, LayoutDashboard, LogOut, Mail, Trash2, UploadCloud } from "lucide-react";
-import { placements, projects, statuses } from "../../lib/content";
+import { Folder, ImagePlus, Images, Inbox, LayoutDashboard, LockKeyhole, LogOut, Mail, Trash2, UploadCloud } from "lucide-react";
+import { placements, statuses } from "../../lib/content";
+import { FigureSettings, ContactSettings, PasswordSettings, ProjectsPanel } from "./settings";
 
 async function request(path, method, body) {
   const payload = body instanceof FormData ? { body } : { body: JSON.stringify(body), headers: { "Content-Type": "application/json" } };
@@ -28,10 +29,10 @@ export function AdminLogin() {
       setSaving(false);
     }
   }
-  return <form className="admin-panel admin-login" onSubmit={submit}><p className="eyebrow"><span /> Studio admin</p><h1>Sign in</h1><label>Password<input type="password" name="password" autoComplete="current-password" required /></label><button className="button button-dark" disabled={saving}>{saving ? "Signing in…" : "Sign in"}</button>{notice && <p role="alert">{notice}</p>}</form>;
+  return <form className="admin-panel admin-login" method="post" action="/api/admin/session" onSubmit={submit}><p className="eyebrow"><span /> Studio admin</p><h1>Sign in</h1><label>Password<input type="password" name="password" autoComplete="current-password" maxLength={256} required /></label><button className="button button-dark" disabled={saving}>{saving ? "Signing in…" : "Sign in"}</button>{notice && <p role="alert">{notice}</p>}</form>;
 }
 
-export function AdminDashboard({ media, enquiries }) {
+export function AdminDashboard({ media, enquiries, projects, figures, contact, requiresCurrentPassword }) {
   const router = useRouter();
   const [tab, setTab] = useState("Overview");
   const [notice, setNotice] = useState(null);
@@ -46,7 +47,8 @@ export function AdminDashboard({ media, enquiries }) {
     const score = item => Math.abs(Math.log(dimensions.width / item.width)) + Math.abs(Math.log(dimensions.height / item.height));
     return score(candidate) < score(best) ? candidate : best;
   });
-  const navigation = [["Overview", LayoutDashboard], ["Media library", Images], ["Enquiries", Inbox]];
+  const navigation = [["Overview", LayoutDashboard], ["Studio figures", LayoutDashboard], ["Projects", Folder], ["Media library", Images],
+    ["Enquiries", Inbox], ["Contact details", Mail], ["Password", LockKeyhole]];
   const metrics = [["Uploaded images", media.length, Images], ["New enquiries", enquiries.filter(item => item.status === "new").length, Mail], ["Total enquiries", enquiries.length, Inbox]];
 
   async function mutate(path, method, body, message) {
@@ -101,8 +103,12 @@ export function AdminDashboard({ media, enquiries }) {
         <div className="metrics">{metrics.map(([name, value, Icon]) => <div className="admin-panel metric" key={name}><Icon size={21} /><p>{name}</p><strong>{value}</strong></div>)}</div>
         <section className="admin-panel"><h2>Recent enquiries</h2>{enquiries.length ? enquiries.slice(0, 4).map(item => <button className="enquiry-link" key={item.id} onClick={() => setTab("Enquiries")}><span>{item.name} · {item.service}</span><span className="status">{item.status}</span></button>) : <p>Enquiries submitted through the website will appear here.</p>}</section>
       </>}
+      {tab === "Studio figures" && <FigureSettings key={JSON.stringify(figures)} figures={figures} busy={busy} mutate={mutate} />}
+      {tab === "Projects" && <ProjectsPanel projects={projects} busy={busy} mutate={mutate} />}
+      {tab === "Contact details" && <ContactSettings contact={contact} busy={busy} mutate={mutate} />}
+      {tab === "Password" && <PasswordSettings requiresCurrentPassword={requiresCurrentPassword} busy={busy} mutate={mutate} />}
       {tab === "Media library" && <>
-        <form className="admin-panel upload-form" onSubmit={upload}>
+        <form className="admin-panel upload-form" method="post" action="/api/admin/media" encType="multipart/form-data" onSubmit={upload}>
           <h2><UploadCloud size={23} /> Upload an image</h2>
           <div className="form-row">
             <label>Placement<select name="placement" value={placement} onChange={event => setPlacement(event.target.value)}>{Object.entries(placements).map(([key, item]) => <option key={key} value={key}>{item.label}</option>)}</select></label>

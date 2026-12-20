@@ -1,32 +1,21 @@
-import { adminSession, checkOrigin, passwordMatches, signIn, signOut } from "../../../../lib/auth";
-import { db } from "../../../../lib/db";
+import { adminSession, masterPassword, minPasswordLength, signIn, signOut, takeAttempt } from "../../../../lib/auth";
+import { checkOrigin, readJson } from "../../../../lib/requests";
+
+const error = (message, status) => Response.json({ error: message }, { status });
 
 export async function POST(request) {
-  if (!checkOrigin(request)) return Response.json({ error: "Request origin could not be verified." }, { status: 403 });
-  if (!process.env.ADMIN_PASSWORD || process.env.ADMIN_PASSWORD.length < 16) {
-    return Response.json({ error: "Set an admin password of at least 16 characters in the environment configuration." }, { status: 503 });
-  }
-  const body = await request.json().catch(() => null);
+  if (!checkOrigin(request)) return error("Request origin could not be verified.", 403);
+  if (!masterPassword() || masterPassword().length < minPasswordLength) return error("Sign-in is unavailable.", 503);
   if (await adminSession()) return Response.json({ ok: true });
-  const database = db();
-  database.exec("CREATE TABLE IF NOT EXISTS admin_login_limits (bucket INTEGER PRIMARY KEY, attempts INTEGER NOT NULL)");
-  const bucket = Math.floor(Date.now() / 600000);
-  database.prepare("DELETE FROM admin_login_limits WHERE bucket < ?").run(bucket - 1);
-  const limit = database.prepare(`
-    INSERT INTO admin_login_limits (bucket, attempts) VALUES (?, 1)
-    ON CONFLICT(bucket) DO UPDATE SET attempts = attempts + 1
-    WHERE attempts < 10
-    RETURNING attempts
-  `).get(bucket);
-  if (!limit) return Response.json({ error: "Too many attempts. Try again in a few minutes." }, { status: 429 });
-  if (!passwordMatches(body?.password)) return Response.json({ error: "The password was incorrect." }, { status: 401 });
-  database.prepare("DELETE FROM admin_login_limits WHERE bucket = ?").run(bucket);
-  await signIn(request);
+  const body = await readJson(request);
+  if (!body) return error("Invalid sign-in request.", 400);
+  if (!takeAttempt("sign-in")) return error("Too many attempts. Try again in a few minutes.", 429);
+  if (!(await signIn(body.password))) return error("The password was incorrect.", 401);
   return Response.json({ ok: true });
 }
 
 export async function DELETE(request) {
-  if (!checkOrigin(request)) return Response.json({ error: "Request origin could not be verified." }, { status: 403 });
+  if (!checkOrigin(request)) return error("Request origin could not be verified.", 403);
   await signOut();
   return Response.json({ ok: true });
 }

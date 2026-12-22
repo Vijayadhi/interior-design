@@ -99,7 +99,7 @@ export function FigureSettings({ figures, busy, mutate }) {
   }
   return <form className="admin-panel upload-form" method="post" onSubmit={save}>
     <h2>About the studio</h2>
-    {source === "reference" && <p>The homepage labels these as example figures. Enter the studio’s actual figures before publishing them as studio data.</p>}
+    {source === "reference" && <p>The homepage is showing example figures. Enter the studio’s verified figures when available.</p>}
     {rows.map((row,i)=><div className="form-row figure-row" key={i}>
       <label>Figure {i+1} label<input name={"label"+i} required maxLength={55} defaultValue={row.label}/></label>
       <label>Value<input name={"value"+i} type="number" required min={0} max={999999} defaultValue={row.value}/></label>

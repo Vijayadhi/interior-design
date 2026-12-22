@@ -29,44 +29,55 @@ export function Opening() {
 }
 
 export function StudioFigures({ figures }) {
-  const { rows, source } = figures;
+  const { rows } = figures;
   const ref = useRef(null);
   const [elapsed, setElapsed] = useState(Infinity);
   useEffect(() => {
     const preference = matchMedia("(prefers-reduced-motion: reduce)");
-    if (!ref.current || preference.matches || !window.IntersectionObserver) return;
+    const section = ref.current;
+    if (!section || !window.IntersectionObserver) return;
     let frame;
+    let played = false;
     const duration = 1480 + (rows.length - 1) * 120;
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      observer.disconnect();
-      const start = performance.now();
-      function advance(now) {
-        const time = now - start;
-        setElapsed(time);
-        if (time < duration) frame = requestAnimationFrame(advance);
+    const triggerRatio = .18;
+    const observer = new IntersectionObserver(entries => {
+      if (preference.matches) return;
+      for (const entry of entries) {
+        if (!entry.isIntersecting) {
+          cancelAnimationFrame(frame);
+          played = false;
+          setElapsed(0);
+        } else if (!played && entry.intersectionRatio >= triggerRatio) {
+          played = true;
+          setElapsed(0);
+          const start = performance.now();
+          function advance(now) {
+            const time = now - start;
+            setElapsed(time);
+            if (time < duration) frame = requestAnimationFrame(advance);
+          }
+          frame = requestAnimationFrame(advance);
+        }
       }
-      frame = requestAnimationFrame(advance);
-    }, {threshold: .28});
-    function skipMotion() {
-      if (!preference.matches) return;
+    }, { threshold: [0, triggerRatio] });
+    function configureMotion() {
       observer.disconnect();
       cancelAnimationFrame(frame);
+      played = false;
       setElapsed(Infinity);
+      if (!preference.matches) observer.observe(section);
     }
-    if (ref.current.getBoundingClientRect().top >= innerHeight) setElapsed(0);
-    observer.observe(ref.current);
-    preference.addEventListener("change", skipMotion);
+    configureMotion();
+    preference.addEventListener("change", configureMotion);
     return () => {
       observer.disconnect();
       cancelAnimationFrame(frame);
-      preference.removeEventListener("change", skipMotion);
+      preference.removeEventListener("change", configureMotion);
     };
   }, [rows.length]);
 
   return <div className="figure-section editorial-wrap" ref={ref} data-scroll-scene="">
-    {source === "reference" && <p className="figure-note" id="reference-figures">Illustrative figures from the design reference</p>}
-    <dl className="studio-figures" aria-describedby={source === "reference" ? "reference-figures" : undefined}>
+    <dl className="studio-figures">
       {rows.map(({ label, value, suffix }, index) => {
         const fraction = Math.max(0, Math.min(1, (elapsed - index * 120) / 1480));
         const progress = 1 - (1 - fraction) ** 3;

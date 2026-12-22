@@ -2530,12 +2530,6 @@ html:has(.site-menu[open]) {
   margin-bottom: 0
 }
 
-.figure-note {
-  color: var(--subtle);
-  margin: 0 0 10px;
-  font-size: .78rem
-}
-
 .studio-figures>div {
   position: relative;
   isolation: isolate;

@@ -14,7 +14,8 @@ export function ScrollMotion() {
     if (!site) return;
     const preference = matchMedia("(prefers-reduced-motion: reduce)");
     const scenes = [...site.querySelectorAll("[data-scroll-scene]")];
-    const nearby = new Set(scenes);
+    const nearby = new Set();
+    const progress = new WeakMap();
     let frame = 0;
 
     function update() {
@@ -25,10 +26,14 @@ export function ScrollMotion() {
       const measurements = [...nearby].map(scene => [scene, scene.getBoundingClientRect()]);
       for (const [scene, rect] of measurements) {
         const distance = height - rect.top;
-        const entry = clamp(distance / (height * .94));
-        scene.style.setProperty("--entry", entry.toFixed(4));
-        scene.style.setProperty("--pass", clamp(distance / (height + rect.height)).toFixed(4));
-        scene.style.setProperty("--departure", clamp(-rect.top / Math.max(1, Math.min(height, rect.height))).toFixed(4));
+        const entry = clamp(distance / (height * .94)).toFixed(4);
+        const pass = clamp(distance / (height + rect.height)).toFixed(4);
+        const departure = clamp(-rect.top / Math.max(1, Math.min(height, rect.height))).toFixed(4);
+        const previous = progress.get(scene);
+        if (entry !== previous?.entry) scene.style.setProperty("--entry", entry);
+        if (pass !== previous?.pass) scene.style.setProperty("--pass", pass);
+        if (departure !== previous?.departure) scene.style.setProperty("--departure", departure);
+        progress.set(scene, { entry, pass, departure });
       }
     }
 

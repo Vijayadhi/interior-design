@@ -2048,12 +2048,13 @@ html:has(.site-menu[open]) {
     translate: 0 calc((var(--pass, .5) - .5) * 90px);
   }
 
-  [data-scroll-motion] .room-carousel {
+  /* Reserve the same scroll distance before and after client hydration. */
+  .room-carousel {
     --stage-height: min(85svh, 960px);
     height: calc(var(--stage-height) + 52svh);
   }
 
-  [data-scroll-motion] .carousel-stage {
+  .carousel-stage {
     position: sticky;
     top: 6svh;
     height: var(--stage-height);
@@ -2084,22 +2085,22 @@ html:has(.site-menu[open]) {
 }
 
 @media (max-width:700px) and (prefers-reduced-motion:no-preference) {
-  [data-scroll-motion] .room-carousel {
+  .room-carousel {
     --stage-height: max(495px, 72svh);
     height: calc(var(--stage-height) + 15svh)
   }
 
-  [data-scroll-motion] .carousel-stage {
+  .carousel-stage {
     top: 3svh
   }
 }
 
 @media (max-height:600px) and (prefers-reduced-motion:no-preference) {
-  [data-scroll-motion] .room-carousel {
+  .room-carousel {
     height: auto
   }
 
-  [data-scroll-motion] .carousel-stage {
+  .carousel-stage {
     position: relative;
     top: 0;
     height: max(490px, 84svh)
@@ -2196,7 +2197,7 @@ html:has(.site-menu[open]) {
 }
 
 @media(max-width:520px) and (prefers-reduced-motion:no-preference) {
-  [data-scroll-motion] .room-carousel {
+  .room-carousel {
     --stage-height: max(510px, 72svh)
   }
 }
@@ -2459,7 +2460,7 @@ html:has(.site-menu[open]) {
 }
 
 @media(min-width:701px) and (min-height:601px) and (prefers-reduced-motion:no-preference) {
-  [data-scroll-motion] .room-carousel {
+  .room-carousel {
     height: calc(var(--stage-height) + 18svh)
   }
 }

@@ -11,7 +11,7 @@ export function ProjectGrid({ projects }) {
         return <Reveal key={project.slug} className="editorial-project">
           <Link href={"/projects/" + project.slug} className="project-tile" data-scroll-scene="">
             {cover && <div className="editorial-image tile-image">
-              <Image src={cover.src} alt={cover.alt} fill sizes="(max-width: 700px) calc(100vw - 40px), 52vw" />
+              <Image src={cover.src} alt={cover.alt} fill sizes="(max-width: 700px) calc(100vw - 40px), (max-width: 1024px) 46vw, 33vw" />
               <span className="round-link tile-arrow" aria-hidden="true"><ArrowUpRight size={24} /></span>
             </div>}
             <div className="tile-caption">

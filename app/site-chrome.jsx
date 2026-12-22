@@ -6,6 +6,7 @@ import { BrandLink, navigation } from "./brand";
 import { SiteMenu } from "./editorial-interactions";
 import { FooterSignature } from "./design-studies";
 import { ScrollMotion } from "./scroll-motion";
+import { CursorSmoke } from "./cursor-smoke";
 
 export function Header({ overlay = false }) {
   return <header className={"site-header" + (overlay ? " site-header-overlay" : "")} id="top">
@@ -33,7 +34,7 @@ export function ContactDetails({ contact }) {
 
 export function Footer({ showContact = false }) {
   const contact = showContact ? studioContact() : null;
-  return <footer className="site-footer" id="site-footer" data-scroll-scene="">
+  return <><CursorSmoke /><footer className="site-footer" id="site-footer" data-scroll-scene="">
     <div className="editorial-wrap">
       <div className="footer-invitation">
         <p>Good rooms begin<br />with a conversation.</p>
@@ -48,5 +49,5 @@ export function Footer({ showContact = false }) {
       <FooterSignature />
       <div className="footer-bottom"><small>© {new Date().getFullYear()} {studio}</small><Link href="/projects">Project archive <ArrowUpRight size={14} aria-hidden="true" /></Link></div>
     </div>
-  </footer>;
+  </footer></>;
 }

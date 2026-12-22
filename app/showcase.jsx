@@ -9,11 +9,11 @@ export function Opening() {
   return <>
     <svg className="letter-opening" aria-hidden="true" focusable="false">
       <defs><mask id="opening-cut"><rect width="100%" height="100%" fill="white" />
-        <svg width="100%" height="100%" viewBox="-500 -160 1000 320">
+        <svg width="100%" height="100%" viewBox="-650 -208 1300 416">
           <g className="opening-type"><ellipse cx="0" cy="0" rx="21" ry="34" fill="black"/></g>
         </svg></mask></defs>
       <g mask="url(#opening-cut)"><rect width="100%" height="100%" fill="#282828"/>
-        <svg width="100%" height="100%" viewBox="-500 -160 1000 320">
+        <svg width="100%" height="100%" viewBox="-650 -208 1300 416">
           <g className="opening-type" fill="#f5f5f5" fontFamily="Georgia,serif" fontSize="126">
             <text x="-51" y="44" textAnchor="end" textLength="343" lengthAdjust="spacingAndGlyphs">JS INFRA</text>
             <text x="-51" y="44" textLength="100" lengthAdjust="spacingAndGlyphs">D</text>

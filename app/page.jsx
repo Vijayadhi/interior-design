@@ -62,8 +62,8 @@ export default function Home() {
                 <h1 id="hero-title"><span><span>Interiors with</span></span><span><span>a sense of <em>place.</em></span></span></h1>
                 <p>Residential and commercial spaces shaped by light, material and the way you live.</p>
                 <div className="hero-actions">
-                  <Link className="editorial-button button-cream" href="#work">Explore the work <ArrowUpRight size={17} aria-hidden="true" /></Link>
-                  <Link className="line-link" href="#contact">Discuss a project <ArrowUpRight size={16} aria-hidden="true" /></Link>
+                  <a className="editorial-button button-cream" href="#work">Explore the work <ArrowUpRight size={17} aria-hidden="true" /></a>
+                  <a className="line-link" href="#contact">Discuss a project <ArrowUpRight size={16} aria-hidden="true" /></a>
                 </div>
               </div>
               <a href="#studio" className="round-link hero-scroll" aria-label="Scroll to the studio"><ArrowDown size={20} /></a>
@@ -79,7 +79,7 @@ export default function Home() {
             <div className="studio-story">
               <h2 id="studio-title"><span>Designed around</span> <em>real life.</em></h2>
               <p>We begin with how you want a room to feel and function. Then we bring proportion, natural materials and layers of light together, from the first plan through the final detail.</p>
-              <Link className="line-link" href="#services">Discover our services <ArrowUpRight size={17} aria-hidden="true" /></Link>
+              <a className="line-link" href="#services">Discover our services <ArrowUpRight size={17} aria-hidden="true" /></a>
             </div>
             <div className="studio-portrait editorial-image">
               <Image src={feature?.src || "/images/studio.webp"} alt={feature?.alt || "Curved plaster stair and a light stone hallway"} fill sizes="(max-width: 700px) 65vw, 36vw" />

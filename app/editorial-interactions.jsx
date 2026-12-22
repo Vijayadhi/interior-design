@@ -2,8 +2,17 @@
 
 import { useRef } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { BrandLink, navigation } from "./brand";
+
+export function SectionLink({ href, ...props }) {
+  const pathname = usePathname();
+  if (pathname === "/" && href.startsWith("/#")) {
+    return <a href={href.slice(1)} {...props} />;
+  }
+  return <Link href={href} {...props} />;
+}
 
 export function SiteMenu() {
   const dialog = useRef(null);
@@ -19,7 +28,7 @@ export function SiteMenu() {
           <button className="round-link" type="button" aria-label="Close menu" autoFocus onClick={() => dialog.current.close()}><X size={20} /></button>
         </div>
         <nav aria-label="Main navigation">{navigation.map(({ label, href }) =>
-          <Link key={href} href={href} onClick={() => dialog.current.close()}>{label}<ArrowUpRight aria-hidden="true" size={27} /></Link>
+          <SectionLink key={href} href={href} onClick={() => dialog.current.close()}>{label}<ArrowUpRight aria-hidden="true" size={27} /></SectionLink>
         )}</nav>
       </div>
     </dialog>

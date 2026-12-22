@@ -3,7 +3,7 @@ import { ArrowUp, ArrowUpRight } from "lucide-react";
 import { studio } from "../lib/content";
 import { contactProfiles, studioContact } from "../lib/site-data";
 import { BrandLink, navigation } from "./brand";
-import { SiteMenu } from "./editorial-interactions";
+import { SectionLink, SiteMenu } from "./editorial-interactions";
 import { FooterSignature } from "./design-studies";
 import { ScrollMotion } from "./scroll-motion";
 import { CursorSmoke } from "./cursor-smoke";
@@ -14,7 +14,7 @@ export function Header({ overlay = false }) {
     <div className="site-header-row">
       <SiteMenu />
       <BrandLink light={overlay} />
-      <Link href="/#contact" className="header-enquire">Get in touch <ArrowUpRight size={16} aria-hidden="true" /></Link>
+      <SectionLink href="/#contact" className="header-enquire">Get in touch <ArrowUpRight size={16} aria-hidden="true" /></SectionLink>
     </div>
   </header>;
 }
@@ -38,11 +38,11 @@ export function Footer({ showContact = false }) {
     <div className="editorial-wrap">
       <div className="footer-invitation">
         <p>Good rooms begin<br />with a conversation.</p>
-        <Link className="editorial-button button-cream" href="/#contact">Start a project <ArrowUpRight size={16} aria-hidden="true"/></Link>
+        <SectionLink className="editorial-button button-cream" href="/#contact">Start a project <ArrowUpRight size={16} aria-hidden="true"/></SectionLink>
       </div>
       <div className="footer-navigation">
         <BrandLink light />
-        <nav aria-label="Footer navigation">{navigation.map(({ href, label }) => <Link key={href} href={href}>{label}</Link>)}</nav>
+        <nav aria-label="Footer navigation">{navigation.map(({ href, label }) => <SectionLink key={href} href={href}>{label}</SectionLink>)}</nav>
         <a className="round-link" href="#main" aria-label="Back to top"><ArrowUp size={20} /></a>
       </div>
       {contact && <ContactDetails contact={contact} />}
